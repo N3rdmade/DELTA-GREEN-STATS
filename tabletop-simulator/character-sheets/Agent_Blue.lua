@@ -1,5 +1,5 @@
 -- Delta Green TTS Agent Sheet — Blue
--- Version: r88
+-- Version: r89
 -- Published by Hellhorde
 -- Date: 2026-09-30
 -- Free to use, modify, and share provided this credit header remains intact.
@@ -603,6 +603,7 @@ local PAGE_HELPER_TABS = {
     "equipment",
     "psychology",
     "disorders",
+    "dice",
     "import"
 }
 
@@ -620,7 +621,8 @@ local PAGE_HELPER_OFFSETS = {
     equipment     = 3,
     psychology    = 4,
     disorders     = 5,
-    import        = 6
+    import        = 6,
+    dice          = 7
 }
 
 -- ScriptingTrigger-attached UI is horizontally compressed relative to the
@@ -1282,7 +1284,6 @@ local function skillRowAt(name, value, x, y)
 
         <InputField id="%s"
             text="%s"
-            onValueChanged="editSkillLive"
             onEndEdit="editSkill"
             lineType="SingleLine"
             characterValidation="Integer"
@@ -1846,38 +1847,9 @@ local function buildSkills()
             text="%s"
             rectAlignment="UpperLeft"
             width="260" height="42"
-            offsetXY="470 -18"
+            offsetXY="858 -18"
             fontSize="14"
             color="%s"
-            textColor="#FFFFFF"/>
-
-        <Dropdown id="generic_roll_dropdown"
-            onValueChanged="selectGenericRoll"
-            rectAlignment="UpperLeft"
-            width="120" height="42"
-            offsetXY="910 -18"
-            fontSize="14"
-            color="#1D2B24"
-            textColor="#FFFFFF"
-            itemBackgroundColors="#1B2922|#294034|#355244|#15201A"
-            itemTextColor="#FFFFFF"
-            dropdownBackgroundColor="#121B16"
-            checkColor="#8FC79D"
-            arrowColor="#FFFFFF"
-            itemHeight="34"
-            dropdownHeight="260">
-            %s
-        </Dropdown>
-
-        <Button id="generic_roll_button"
-            onClick="rollGenericSelected"
-            text="ROLL"
-            rectAlignment="UpperLeft"
-            width="82" height="42"
-            offsetXY="1038 -18"
-            fontSize="16"
-            fontStyle="Bold"
-            color="#32483B"
             textColor="#FFFFFF"/>
 
         %s
@@ -1887,7 +1859,6 @@ local function buildSkills()
       contentHeight,
       filterText,
       filterColor,
-      genericRollOptionsXml(),
       rowsXml)
 end
 
@@ -1925,21 +1896,55 @@ local function buildDicePoolPanel()
     end
 
     return string.format([[
-      <Panel rectAlignment="UpperLeft" width="1050" height="500" offsetXY="0 0" color="#111A15CC">
+      <Panel id="page_dice" rectAlignment="UpperCenter" width="1120" height="820" color="#111A15CC">
+        <Panel rectAlignment="UpperLeft" width="1080" height="112" offsetXY="20 -24" color="#223229">
+          <Text text="SINGLE ROLL" rectAlignment="UpperLeft" width="290" height="52"
+              offsetXY="24 -30" fontSize="22" fontStyle="Bold" color="#D2E5D6" alignment="MiddleLeft"/>
+        <Dropdown id="generic_roll_dropdown"
+            onValueChanged="selectGenericRoll"
+            rectAlignment="UpperLeft"
+            width="245" height="52"
+            offsetXY="342 -30"
+            fontSize="18"
+            color="#1D2B24"
+            textColor="#FFFFFF"
+            itemBackgroundColors="#1B2922|#294034|#355244|#15201A"
+            itemTextColor="#FFFFFF"
+            dropdownBackgroundColor="#121B16"
+            checkColor="#8FC79D"
+            arrowColor="#FFFFFF"
+            itemHeight="34"
+            dropdownHeight="260">
+            %s
+        </Dropdown>
+
+        <Button id="generic_roll_button"
+            onClick="rollGenericSelected"
+            text="ROLL"
+            rectAlignment="UpperLeft"
+            width="184" height="52"
+            offsetXY="605 -30"
+            fontSize="16"
+            fontStyle="Bold"
+            color="#32483B"
+            textColor="#FFFFFF"/>
+
+        </Panel>
+        <Panel rectAlignment="UpperLeft" width="1080" height="650" offsetXY="20 -156" color="#223229">
         <Text text="MULTI-DIE ROLLER" rectAlignment="UpperLeft" width="420" height="38"
             offsetXY="24 -18" fontSize="22" fontStyle="Bold" color="#D2E5D6" alignment="MiddleLeft"/>
 
         <Text text="Build up to four dice groups. The fourth slot can also use the Hit Location die."
             rectAlignment="UpperLeft" width="990" height="44" offsetXY="24 -58"
-            fontSize="14" color="#A9B8AD" alignment="UpperLeft" horizontalOverflow="Wrap"/>
+            fontSize="17" color="#A9B8AD" alignment="UpperLeft" horizontalOverflow="Wrap"/>
 
         <Text text="QTY" rectAlignment="UpperLeft" width="80" height="26" offsetXY="40 -118"
-            fontSize="13" fontStyle="Bold" color="#A7C8B0" alignment="MiddleCenter"/>
+            fontSize="16" fontStyle="Bold" color="#A7C8B0" alignment="MiddleCenter"/>
         <Text text="DIE" rectAlignment="UpperLeft" width="170" height="26" offsetXY="135 -118"
-            fontSize="13" fontStyle="Bold" color="#A7C8B0" alignment="MiddleCenter"/>
+            fontSize="16" fontStyle="Bold" color="#A7C8B0" alignment="MiddleCenter"/>
 
         <Dropdown id="multi_qty_1" onValueChanged="selectMultiQty" rectAlignment="UpperLeft"
-            width="80" height="40" offsetXY="40 -148" fontSize="14" color="#1D2B24"
+            width="80" height="40" offsetXY="40 -148" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -1949,7 +1954,7 @@ local function buildDicePoolPanel()
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
             dropdownHeight="260" itemHeight="32">%s</Dropdown>
         <Dropdown id="multi_die_1" onValueChanged="selectMultiDie" rectAlignment="UpperLeft"
-            width="170" height="40" offsetXY="135 -148" fontSize="14" color="#1D2B24"
+            width="170" height="40" offsetXY="135 -148" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -1957,10 +1962,10 @@ local function buildDicePoolPanel()
             checkColor="#9BC3A4"
             arrowColor="#FFFFFF"
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
-            dropdownHeight="360" itemHeight="34">%s</Dropdown>
+            dropdownHeight="272" itemHeight="34">%s</Dropdown>
 
         <Dropdown id="multi_qty_2" onValueChanged="selectMultiQty" rectAlignment="UpperLeft"
-            width="80" height="40" offsetXY="40 -202" fontSize="14" color="#1D2B24"
+            width="80" height="40" offsetXY="40 -202" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -1970,7 +1975,7 @@ local function buildDicePoolPanel()
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
             dropdownHeight="260" itemHeight="32">%s</Dropdown>
         <Dropdown id="multi_die_2" onValueChanged="selectMultiDie" rectAlignment="UpperLeft"
-            width="170" height="40" offsetXY="135 -202" fontSize="14" color="#1D2B24"
+            width="170" height="40" offsetXY="135 -202" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -1978,10 +1983,10 @@ local function buildDicePoolPanel()
             checkColor="#9BC3A4"
             arrowColor="#FFFFFF"
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
-            dropdownHeight="360" itemHeight="34">%s</Dropdown>
+            dropdownHeight="272" itemHeight="34">%s</Dropdown>
 
         <Dropdown id="multi_qty_3" onValueChanged="selectMultiQty" rectAlignment="UpperLeft"
-            width="80" height="40" offsetXY="40 -256" fontSize="14" color="#1D2B24"
+            width="80" height="40" offsetXY="40 -256" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -1991,7 +1996,7 @@ local function buildDicePoolPanel()
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
             dropdownHeight="260" itemHeight="32">%s</Dropdown>
         <Dropdown id="multi_die_3" onValueChanged="selectMultiDie" rectAlignment="UpperLeft"
-            width="170" height="40" offsetXY="135 -256" fontSize="14" color="#1D2B24"
+            width="170" height="40" offsetXY="135 -256" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -1999,10 +2004,10 @@ local function buildDicePoolPanel()
             checkColor="#9BC3A4"
             arrowColor="#FFFFFF"
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
-            dropdownHeight="360" itemHeight="34">%s</Dropdown>
+            dropdownHeight="272" itemHeight="34">%s</Dropdown>
 
         <Dropdown id="multi_qty_4" onValueChanged="selectMultiQty" rectAlignment="UpperLeft"
-            width="80" height="40" offsetXY="40 -310" fontSize="14" color="#1D2B24"
+            width="80" height="40" offsetXY="40 -310" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -2012,7 +2017,7 @@ local function buildDicePoolPanel()
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
             dropdownHeight="260" itemHeight="32">%s</Dropdown>
         <Dropdown id="multi_die_4" onValueChanged="selectMultiDie" rectAlignment="UpperLeft"
-            width="170" height="40" offsetXY="135 -310" fontSize="14" color="#1D2B24"
+            width="170" height="40" offsetXY="135 -310" fontSize="17" color="#1D2B24"
             textColor="#F1F7F2"
             itemTextColor="#F1F7F2"
             itemBackgroundColors="#141816|#1D2521|#2B3831|#0F1210"
@@ -2020,10 +2025,10 @@ local function buildDicePoolPanel()
             checkColor="#9BC3A4"
             arrowColor="#FFFFFF"
             scrollbarColors="#55705D|#66836D|#78937E|#33443A"
-            dropdownHeight="360" itemHeight="34">%s</Dropdown>
+            dropdownHeight="272" itemHeight="34">%s</Dropdown>
 
         <Text text="MODIFIER" rectAlignment="UpperLeft" width="150" height="28" offsetXY="360 -118"
-            fontSize="13" fontStyle="Bold" color="#A7C8B0" alignment="MiddleLeft"/>
+            fontSize="16" fontStyle="Bold" color="#A7C8B0" alignment="MiddleLeft"/>
         <InputField id="multiModifier" text="%s" onEndEdit="editField" rectAlignment="UpperLeft"
             width="170" height="42" offsetXY="360 -148" fontSize="17" textColor="#F1F7F2" color="#17201B"/>
 
@@ -2033,9 +2038,11 @@ local function buildDicePoolPanel()
 
         <Text text="Hit Location reports the body part separately and is not added to the numeric total."
             rectAlignment="UpperLeft" width="620" height="50" offsetXY="360 -286"
-            fontSize="13" color="#BBC8BE" alignment="UpperLeft" horizontalOverflow="Wrap"/>
+            fontSize="16" color="#BBC8BE" alignment="UpperLeft" horizontalOverflow="Wrap"/>
+        </Panel>
       </Panel>
     ]],
+        genericRollOptionsXml(),
         simpleOptionList({"0","1","2","3","4","5","6"}, state.multiQty1 or 1),
         simpleOptionList(diceChoices, state.multiDie1 or "d6"),
         simpleOptionList({"0","1","2","3","4","5","6"}, state.multiQty2 or 0),
@@ -4120,7 +4127,6 @@ local function equipmentTabButtonCompact(id, label, active, x, width, y)
     local baseColor = equipmentCategoryColor(id)
     if id == "all" then baseColor = "#355845" end
     if id == "notes" then baseColor = "#563C6B" end
-    if id == "dice" then baseColor = "#2D625E" end
     if id == "add" then baseColor = "#355845" end
     if id == "funds" then baseColor = "#6A552B" end
 
@@ -5688,9 +5694,6 @@ local function buildEquipment()
             0
         )
         contentHeight = 560
-    elseif tab == "dice" then
-        content = buildDicePoolPanel()
-        contentHeight = 560
     else
         local items = grouped[tab] or grouped.all
         local rows = buildCategorizedEquipmentRows(items)
@@ -5736,7 +5739,6 @@ local function buildEquipment()
         %s
         %s
         %s
-        %s
 
         <Text text="ATTACK D%% = skill check. On a hit the same button changes to the correct follow-up: SINGLE usually rolls DAMAGE; BURST/AUTO and Lethality explosives roll LETHALITY. MAG is loaded ammo; RESERVE is carried stockpile. RELOAD transfers reserve rounds into MAG. BURST uses 3; AUTO uses 10. QTY is for throwable/single-use weapons."
             rectAlignment="UpperLeft"
@@ -5764,7 +5766,6 @@ local function buildEquipment()
         equipmentTabButtonCompact("add","ADD ITEM",tab=="add",240,150,-60),
         equipmentTabButtonCompact("funds","FUNDS",tab=="funds",398,125,-60),
         equipmentTabButtonCompact("notes","NOTES",tab=="notes",531,125,-60),
-        equipmentTabButtonCompact("dice","DICE",tab=="dice",664,105,-60),
 
         contentHeight,
         content
@@ -8361,6 +8362,9 @@ local function buildPageContentFor(tabName)
         local page = buildSkills()
         state.skillsActiveOnly = oldActiveOnly
         return page
+    elseif tabName == "dice" then
+        ensureStructuredImportState()
+        return buildDicePoolPanel()
     elseif tabName == "equipment" then
         return buildEquipment()
     elseif tabName == "psychology" then
@@ -8567,7 +8571,7 @@ buildXml = function()
     <Panel rectAlignment="UpperLeft" offsetXY="0 -76" width="178" height="744" color="#0D1511">
         <Text text="AGENT FILE" rectAlignment="UpperLeft" offsetXY="12 -10"
             width="154" height="36" fontSize="15" color="#A7C8B0"/>
-        %s%s%s%s%s
+        %s%s%s%s%s%s
         <Panel width="148" height="2" rectAlignment="UpperLeft" offsetXY="15 -590" color="#55705D"/>
         %s%s
     </Panel>
@@ -8579,6 +8583,7 @@ buildXml = function()
     navButton("equipment","EQUIPMENT",route=="equipment",8,-184),
     navButton("psychology","PSYCHOLOGY",route=="psychology",8,-248),
     navButton("disorders","DISORDERS",route=="disorders",8,-312),
+    navButton("dice","DICE",route=="dice",8,-376),
     navButton("session",sidebarLast.tab_session,route=="session",8,-608),
     navButton("home","HOME TIME",route=="home",8,-672))
 end
@@ -9533,38 +9538,10 @@ local function resolveSkillNameAndValue(requestedName)
     return requested, 0
 end
 
+-- Committed values are authoritative. Hidden skill pages may contain an
+-- older value after session advancement and must never write it back.
 local function liveSkillValue(skillName)
-    local canonicalName, storedValue = resolveSkillNameAndValue(skillName)
-    local fieldId = skillId(canonicalName)
-
-    -- The cached Skills helper can still contain the newest typed value even
-    -- before TTS fires onEndEdit. Read it immediately when a roll starts.
-    local helperNames = { "skills", "skills_active" }
-    for _, helperName in ipairs(helperNames) do
-        local helper = getCachedHelper(helperName)
-        if helper then
-            local ok, raw = pcall(function()
-                return helper.UI.getValue(fieldId)
-            end)
-
-            if (not ok) or raw == nil or tostring(raw) == "" then
-                ok, raw = pcall(function()
-                    return helper.UI.getAttribute(fieldId, "text")
-                end)
-            end
-
-            if ok and raw ~= nil and tostring(raw) ~= "" then
-                local n = tonumber(raw)
-                if n ~= nil then
-                    n = math.floor(clamp(n, 0, 99))
-                    state.skills[canonicalName] = n
-                    return canonicalName, n
-                end
-            end
-        end
-    end
-
-    return canonicalName, tonumber(storedValue) or 0
+    return resolveSkillNameAndValue(skillName)
 end
 
 local function skillNameFromId(id)
@@ -9653,6 +9630,12 @@ function onLoad(saved_data)
 
     ensureDisorderState()
     ensureStructuredImportState()
+
+    -- Restore r88 saves opened on the former Equipment > Dice subtab.
+    if state.equipmentSubtab == "dice" then
+        if state.currentTab == "equipment" then state.currentTab = "dice" end
+        state.equipmentSubtab = "all"
+    end
 
     if state.importBuffer == nil then
         state.importBuffer = ""
@@ -10061,8 +10044,7 @@ function switchEquipmentSubtab(player, value, id)
        sub == "gear" or
        sub == "add" or
        sub == "funds" or
-       sub == "notes" or
-       sub == "dice"
+       sub == "notes"
     then
         state.equipmentSubtab = sub
 
@@ -10101,7 +10083,7 @@ function switchTab(player, value, id)
     local nextTab = tostring(id or ""):gsub("^tab_","")
 
     local valid = {personnel=true,skills=true,equipment=true,psychology=true,
-                   disorders=true,session=true,home=true}
+                   disorders=true,dice=true,session=true,home=true}
     local previous = sidebarRoute()
     if not valid[nextTab] or previous == nextTab then return end
     sessionConfirmColor = nil
@@ -12702,88 +12684,42 @@ function toggleSkillsActiveOnly(player, value, id)
         state.skillsActiveOnly and "Inactive skills hidden" or "Inactive skills shown")
 end
 
-function editSkillLive(player, value, id)
-    if state.textLocked == true then
-        return
-    end
-
-    if state.skillEnabled == nil then
-        state.skillEnabled = {}
-    end
-
-    local matchedName = nil
-
-    for name, _ in pairs(state.skills) do
-        if skillId(name) == id then
-            matchedName = name
-            break
-        end
-    end
-
-    if not matchedName then
-        return
-    end
-
-    if state.skillEnabled[matchedName] == false then
-        return
-    end
-
-    -- TTS InputFields do not always keep their visible text in sync.
-    -- Explicitly mirror the typed value back to the XML text attribute.
-    dgUISetAttribute(id, "text", tostring(value or ""))
-
-    local n = tonumber(value)
-
-    if n ~= nil then
-        n = math.floor(n)
-        if n < 0 then n = 0 end
-        if n > 99 then n = 99 end
-        state.skills[matchedName] = n
-    end
+-- TTS chat interprets square brackets as markup. Keep names on one line.
+local function skillChatName(value, fallback)
+    local text = tostring(value or ""):gsub("%c", " "):gsub("%[","［"):gsub("%]","］")
+    if not text:find("%S") then return fallback end
+    return text
 end
 
+-- Only the skill InputField end-edit event goes through this function.
+-- Automated gains, imports, and rolls never invoke the manual-edit alert.
 function editSkill(player, value, id)
-    if state.textLocked == true then
-        status("Text is locked. Right-click the sheet and choose Unlock Text.")
+    local name = skillNameFromId(id)
+    if not name or skillId(name) ~= id then return end
+    local old = tonumber(state.skills[name]) or 0
+    local n = tonumber(value)
+    if state.textLocked or (state.skillEnabled or {})[name] == false or not n then
+        dgUISetValue(id, tostring(old))
         return
     end
 
-    if state.skillEnabled == nil then
-        state.skillEnabled = {}
-    end
+    local updated = math.floor(clamp(n, 0, 99))
+    if tostring(updated) ~= tostring(value) then dgUISetValue(id, tostring(updated)) end
+    if updated == old then return end
 
-    local matchedName = nil
+    state.skills[name] = updated
+    state.skillEnabled = state.skillEnabled or {}
+    state.skillEnabled[name] = true
+    cachedPageDirty.skills, cachedPageDirty.skills_active = true, true
 
-    for name, _ in pairs(state.skills) do
-        if skillId(name) == id then
-            matchedName = name
-            break
-        end
-    end
-
-    if not matchedName then
-        status("Could not identify skill field: "..tostring(id))
-        return
-    end
-
-    if state.skillEnabled[matchedName] == false then
-        status(matchedName.." is inactive. Enable it first.")
-        return
-    end
-
-    local newValue = math.floor(tonumber(value) or 0)
-    if newValue < 0 then newValue = 0 end
-    if newValue > 99 then newValue = 99 end
-
-    state.skills[matchedName] = newValue
-
-    -- If an enabled skill is edited down to zero, keep it enabled until
-    -- the user explicitly unchecks it. That makes manual editing predictable.
-    if state.skillEnabled[matchedName] == nil then
-        state.skillEnabled[matchedName] = true
-    end
-
-    status(matchedName.." set to "..newValue.."%.")
+    local color = player and player.color or SHEET_COLOR
+    local ok, steamName = pcall(function() return player.steam_name end)
+    local editor = skillChatName(ok and steamName, color)
+    local agent = skillChatName(state.agent.name, SHEET_COLOR .. " Agent")
+    local message = string.format("%s edited %s for %s: %d%% → %d%%",
+        editor, skillChatName(name, "skill"), agent, old, updated)
+    broadcastToAll(message, {1,0.79,0.38})
+    queueDashboardSnapshot(color, "status", message)
 end
 
 function resourceAdjust(player, value, id)
@@ -13093,15 +13029,10 @@ function refreshAvailableDiceFromStorage(params)
         state.genericRollChoice = "GUMSHOE"
     end
 
-    -- Rebuild only the equipment page because its DICE subtab owns these
-    -- dropdowns. This happens only on an explicit Handler CHECK FOR NEW DICE.
-    cachedPageDirty["equipment"] = true
-    if state.currentTab == "equipment" and
-       state.equipmentSubtab == "dice" and
-       getCachedHelper("equipment")
-    then
-        rebuildCachedPage("equipment")
-        activateCachedPage("equipment")
+    -- Both rollers live on the same lazy-loaded page.
+    cachedPageDirty.dice = true
+    if state.currentTab == "dice" and getCachedHelper("dice") then
+        rebuildCachedPage("dice")
     end
 
     return state.availableDice

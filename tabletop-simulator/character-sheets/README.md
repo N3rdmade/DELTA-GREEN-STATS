@@ -26,8 +26,14 @@ The Agent scripts are the same feature set with sheet-specific color, nameplate,
 
 ## Current versions
 
-- Agent sheets: **r88**
+- Agent sheets: **r89**
 - Handler dashboard: **v3.12**
+
+## r89 dice and skill edits
+
+Use Dice in the sidebar for single rolls and dice pools. Skill checks stay beside the relevant skill. The dice page loads on first use and follows the Handler’s dice refresh.
+
+Completing a manual skill change announces the editor, skill, agent and old and new percentages in table chat. Empty entries restore the original value. Automatic improvements and rolls keep their existing messages.
 
 ## r88 sidebar
 
