@@ -1,5 +1,5 @@
 -- Delta Green TTS Agent Sheet — Green
--- Version: r87
+-- Version: r88
 -- Published by Hellhorde
 -- Date: 2026-09-30
 -- Free to use, modify, and share provided this credit header remains intact.
@@ -1091,15 +1091,15 @@ local function breakingPointBox(value)
 end
 
 local function navButton(id, label, active, x, y)
-    local c = active and "#375B47" or "#1C2922"
+    local c = active and "#426A52" or "#223229"
 
     return string.format([[
       <Button id="tab_%s"
           onClick="switchTab"
           text="%s"
           rectAlignment="UpperLeft"
-          width="235"
-          height="38"
+          width="162"
+          height="54"
           offsetXY="%d %d"
           fontSize="17"
           color="%s"
@@ -1365,7 +1365,7 @@ local function buildPersonnelProfile()
 
     return string.format([[
     <VerticalScrollView id="scroll_personnel_profile"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -1454,7 +1454,7 @@ local function buildPersonnelStats()
 
     return string.format([[
     <VerticalScrollView id="scroll_personnel_stats"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -1593,7 +1593,7 @@ local function buildPersonnelPortrait()
 
     return string.format([[
     <VerticalScrollView id="scroll_personnel_portrait"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -1690,7 +1690,7 @@ local function buildPersonnelNotes()
 
     return string.format([[
     <VerticalScrollView id="scroll_personnel_notes"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -1811,7 +1811,7 @@ local function buildSkills()
     return string.format([[
     <VerticalScrollView id="scroll_skills"
         width="1180" preferredWidth="1180"
-        height="700" preferredHeight="700"
+        height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="38"
         color="#0D151100"
@@ -5714,7 +5714,7 @@ local function buildEquipment()
 
     return string.format([[
     <VerticalScrollView id="scroll_equipment"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -5784,6 +5784,10 @@ local function notifyHandlerAction(text)
 end
 
 local function refreshPsychologyPage()
+    if state.currentTab ~= "psychology" then
+        cachedPageDirty.psychology = true
+        return
+    end
     if rebuildCachedPage and getCachedHelper("psychology") then
         rebuildCachedPage("psychology")
         activateCachedPage("psychology")
@@ -6523,114 +6527,67 @@ local function buildMotivationsPanel()
     )
 end
 
+local sessionConfirmColor = nil
+
+local function sessionLines(text)
+    return (esc(text):gsub("\n","&#10;"))
+end
+
 local function buildSessionPanel()
     local marked = markedSkillNames()
-    local markedLines = {}
-
-    for _, name in ipairs(marked) do
-        table.insert(markedLines,
-            string.format("★ %s  %d%%", name, tonumber(state.skills[name]) or 0))
-    end
-
-    local markedText =
-        #markedLines > 0 and table.concat(markedLines, "\n") or
-        "No failed skills are waiting for improvement."
-
     local p = state.psychology
-    local endLabel =
-        #marked > 0 and
-        string.format("END SESSION — APPLY %d IMPROVEMENT%s",
-            #marked, #marked == 1 and "" or "S") or
-        "END SESSION"
-
-    local statusText =
-        #marked > 0 and
-        "Ending the session will automatically roll every marked skill's 1D4 improvement, then complete session cleanup." or
-        "READY — session bookkeeping can be completed."
-
+    local rows = {}
+    for _, name in ipairs(marked) do
+        table.insert(rows, string.format("★  %s   %d%%", name, tonumber(state.skills[name]) or 0))
+    end
+    local pending = math.max(0, tonumber(p.pendingDisorders) or 0)
+    local warning = p.temporaryInsanityPending and "Temporary insanity pending. Ending will clear this flag." or
+        (pending > 0 and ("Pending disorders: " .. pending .. "   /   Review Disorders.") or "")
+    local confirming = sessionConfirmColor ~= nil
+    local action = string.format([[
+        <Button id="session_reset" onClick="reviewSessionEnd" text="%s"
+            rectAlignment="UpperLeft" width="292" height="60" offsetXY="794 -607"
+            fontSize="19" fontStyle="Bold" color="%s" textColor="#FFFFFF"/>
+    ]], confirming and "CONFIRM END SESSION" or "END SESSION", confirming and "#865334" or "#426A52")
+    if confirming then
+        action = action .. [[<Button id="session_cancel" onClick="cancelSessionEnd" text="CANCEL"
+            rectAlignment="UpperLeft" width="142" height="60" offsetXY="640 -607"
+            fontSize="16" color="#293A31" textColor="#FFFFFF"/>]]
+    end
     return string.format([[
-      <Panel rectAlignment="UpperLeft" width="1080" height="700"
-          offsetXY="40 -112" color="#111A15CC">
-
-        <Text text="END OF SESSION"
-            rectAlignment="UpperLeft" width="500" height="36"
-            offsetXY="18 -14" fontSize="20" fontStyle="Bold"
-            color="#D2E5D6" alignment="MiddleLeft"/>
-
-        <Text text="SAN LOST: %d    BREAKING POINTS: %d    BOND DAMAGE: %d"
-            rectAlignment="UpperLeft" width="760" height="34"
-            offsetXY="18 -58" fontSize="16" color="#E0BA75"
-            alignment="MiddleLeft"/>
-
-        <Text text="WP: %d / %d%s"
-            rectAlignment="UpperLeft" width="430" height="34"
-            offsetXY="18 -96" fontSize="16" fontStyle="Bold"
-            color="%s" alignment="MiddleLeft"/>
-
-        <Text text="VIOLENCE: %s"
-            rectAlignment="UpperLeft" width="500" height="32"
-            offsetXY="18 -134" fontSize="16" color="#D5E1D8"
-            alignment="MiddleLeft"/>
-
-        <Text text="HELPLESSNESS: %s"
-            rectAlignment="UpperLeft" width="550" height="32"
-            offsetXY="18 -168" fontSize="16" color="#D5E1D8"
-            alignment="MiddleLeft"/>
-
-        <Text text="PENDING SKILL IMPROVEMENTS"
-            rectAlignment="UpperLeft" width="520" height="32"
-            offsetXY="18 -218" fontSize="18" fontStyle="Bold"
-            color="#D2E5D6" alignment="MiddleLeft"/>
-
-        <Text text="Every failed skill marked with ★ gains 1D4%% automatically when END SESSION is pressed."
-            rectAlignment="UpperLeft" width="1020" height="34"
-            offsetXY="18 -250" fontSize="13" color="#A9B8AD"
-            alignment="MiddleLeft"/>
-
-        <Text text="%s"
-            rectAlignment="UpperLeft" width="1020" height="150"
-            offsetXY="18 -292" fontSize="15" color="#E4EFE7"
-            alignment="UpperLeft" horizontalOverflow="Wrap"
-            verticalOverflow="Overflow"/>
-
-        <Text text="%s"
-            rectAlignment="UpperLeft" width="1020" height="44"
-            offsetXY="18 -454" fontSize="14" fontStyle="Bold"
-            color="%s" alignment="MiddleLeft" horizontalOverflow="Wrap"/>
-
-        <Button id="session_reset" onClick="resetSessionAutomation"
-            text="%s"
-            rectAlignment="UpperLeft" width="420" height="54"
-            offsetXY="18 -506" fontSize="15" fontStyle="Bold"
-            color="#57492E" textColor="#FFFFFF"/>
-
-        <Text text="After improvements finish: reload magazine-fed weapons from existing shared ammo reserves, reset session-only counters and Motivation-use flags, and preserve permanent character values. A completely empty magazine-fed weapon with no reserve receives one loaded magazine for the next session."
-            rectAlignment="UpperLeft" width="600" height="100"
-            offsetXY="460 -496" fontSize="13" color="#A9B8AD"
-            alignment="UpperLeft" horizontalOverflow="Wrap"/>
-
-        <Text text="Home Time / Personal Pursuits are separate downtime activities between operations and are available from the HOME TIME tab."
-            rectAlignment="UpperLeft" width="1020" height="48"
-            offsetXY="18 -620" fontSize="13" color="#A9B8AD"
-            alignment="UpperLeft" horizontalOverflow="Wrap"/>
-
+      <Panel rectAlignment="UpperLeft" width="1120" height="760" offsetXY="20 -14" color="#111A15CC">
+        <Text text="SESSION REVIEW" rectAlignment="UpperLeft" width="550" height="60"
+            offsetXY="24 -12" fontSize="27" fontStyle="Bold" color="#D2E5D6" alignment="MiddleLeft"/>
+        <Text text="%s" rectAlignment="UpperLeft" width="700" height="50" offsetXY="392 -17"
+            fontSize="18" color="#E0BA75" alignment="MiddleRight"/>
+        <Panel rectAlignment="UpperLeft" width="540" height="450" offsetXY="20 -92" color="#223229">
+          <Text text="CHECKED SKILLS   /   %d" rectAlignment="UpperLeft" width="495" height="52"
+              offsetXY="22 -12" fontSize="21" color="#D2E5D6" fontStyle="Bold" alignment="MiddleLeft"/>
+          <VerticalScrollView id="session_marks" width="498" height="350" rectAlignment="UpperLeft"
+              offsetXY="22 -75" color="#101712" verticalScrollbarVisibility="AutoHide" scrollSensitivity="32">
+            <Text text="%s" width="470" height="%d" preferredHeight="%d" fontSize="19"
+                color="#E4EFE7" alignment="UpperLeft" horizontalOverflow="Wrap"/>
+          </VerticalScrollView>
+        </Panel>
+        <Panel rectAlignment="UpperLeft" width="520" height="450" offsetXY="580 -92" color="#223229">
+          <Text text="SESSION SUMMARY" rectAlignment="UpperLeft" width="475" height="52" offsetXY="22 -12"
+              fontSize="21" color="#D2E5D6" fontStyle="Bold" alignment="MiddleLeft"/>
+          <Text text="%s" rectAlignment="UpperLeft" width="475" height="360" offsetXY="22 -80"
+              fontSize="19" color="#E4EFE7" alignment="UpperLeft" horizontalOverflow="Wrap"/>
+        </Panel>
+        <Text text="%s" rectAlignment="UpperLeft" width="582" height="132" offsetXY="26 -568"
+            fontSize="18" color="#D2E5D6" alignment="MiddleLeft" horizontalOverflow="Wrap"/>
+        %s
       </Panel>
-    ]],
-        tonumber(p.sessionSanLost) or 0,
-        tonumber(p.sessionBreakingPoints) or 0,
-        tonumber(p.sessionBondDamage) or 0,
-        tonumber(state.agent.wp) or 0,
-        tonumber(state.agent.wpMax) or 0,
-        (tonumber(state.agent.wp) or 0) <= 0 and " — AUTOMATIC FAILURES" or
-            ((tonumber(state.agent.wp) or 0) <= 2 and " — -20% TO TESTS" or ""),
-        (tonumber(state.agent.wp) or 0) <= 2 and "#D98A66" or "#D2E5D6",
-        esc(incidentBoxes(p.violenceIncidents,p.adaptedViolence)),
-        esc(incidentBoxes(p.helplessnessIncidents,p.adaptedHelplessness)),
-        esc(markedText),
-        esc(statusText),
-        #marked > 0 and "#E0BA75" or "#8FC79D",
-        esc(endLabel)
-    )
+    ]], esc(warning ~= "" and warning or (confirming and "CONFIRM TO FINISH" or "READY TO END")),
+        #marked, sessionLines(#rows > 0 and table.concat(rows,"\n") or "No skills awaiting improvement."),
+        math.max(340,#rows*32), math.max(340,#rows*32),
+        sessionLines(string.format("SAN lost     %d\n\nBreaking points     %d\n\nBond damage     %d\n\nViolence     %s\n\nHelplessness     %s",
+            p.sessionSanLost or 0, p.sessionBreakingPoints or 0, p.sessionBondDamage or 0,
+            incidentBoxes(p.violenceIncidents,p.adaptedViolence),
+            incidentBoxes(p.helplessnessIncidents,p.adaptedHelplessness))),
+        esc("Each checked skill gains 1D4. Ending resets session counters and motivation uses, and reloads equipment. Permanent values and Home Time are preserved."),
+        action)
 end
 
 local HOME_PURSUIT_OPTIONS = {
@@ -6717,7 +6674,7 @@ local function buildHomeTimePanel()
     if state.homeTimeOpen ~= true then
         return [[
       <Panel rectAlignment="UpperLeft" width="1080" height="500"
-          offsetXY="40 -112" color="#111A15CC">
+          offsetXY="40 -22" color="#111A15CC">
 
         <Text text="HOME TIME"
             rectAlignment="UpperLeft" width="400" height="38"
@@ -6846,7 +6803,7 @@ local function buildHomeTimePanel()
 
     return string.format([[
       <Panel rectAlignment="UpperLeft" width="1080" height="680"
-          offsetXY="40 -112" color="#111A15CC">
+          offsetXY="40 -22" color="#111A15CC">
 
         <Text text="HOME TIME — ACTIVE"
             rectAlignment="UpperLeft" width="450" height="38"
@@ -6905,12 +6862,16 @@ local function buildPsychology()
     local tab = state.psychologySubtab or "sanity"
     if tab == "psychology" then tab = "sanity" end
 
+    if tab == "session" then
+        return '<Panel width="1160" height="820" rectAlignment="UpperCenter">' .. buildSessionPanel() .. '</Panel>'
+    end
+    if tab == "home" then
+        return '<Panel width="1160" height="820" rectAlignment="UpperCenter">' .. buildHomeTimePanel() .. '</Panel>'
+    end
     local tabs =
         psychologyTabButton("sanity","SANITY",tab=="sanity",18) ..
         psychologyTabButton("bonds","BONDS",tab=="bonds",230) ..
-        psychologyTabButton("motivations","MOTIVATIONS",tab=="motivations",442) ..
-        psychologyTabButton("session","SESSION",tab=="session",654) ..
-        psychologyTabButton("home","HOME TIME",tab=="home",866)
+        psychologyTabButton("motivations","MOTIVATIONS",tab=="motivations",442)
 
     local content = ""
     local pageHeight = 900
@@ -6928,14 +6889,6 @@ local function buildPsychology()
         content = buildMotivationsPanel()
         pageHeight = 900
 
-    elseif tab == "session" then
-        content = buildSessionPanel()
-        pageHeight = 880
-
-    elseif tab == "home" then
-        content = buildHomeTimePanel()
-        pageHeight = state.homeTimeOpen and 880 or 700
-
     else
         content =
             buildSanAutomationPanel() ..
@@ -6946,7 +6899,7 @@ local function buildPsychology()
 
     return string.format([[
     <VerticalScrollView id="scroll_psychology"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -6995,7 +6948,7 @@ local function buildDisorders()
 
     return [[
     <VerticalScrollView id="scroll_disorders"
-        width="1180" preferredWidth="1180" height="700" preferredHeight="700"
+        width="1180" preferredWidth="1180" height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -7922,7 +7875,7 @@ local function buildImportPage()
     return [[
     <VerticalScrollView id="scroll_import"
         width="1180" preferredWidth="1180"
-        height="700" preferredHeight="700"
+        height="840" preferredHeight="840"
         rectAlignment="UpperCenter"
         scrollSensitivity="35"
         color="#0D151100"
@@ -8434,7 +8387,7 @@ end
 local function buildCachedPageXml(tabName)
     local page = buildPageContentFor(tabName)
 
-    -- The header is 50 high and the main tab row is 46 high.
+    -- 6:5 helper canvas preserves the original field coordinates.
     -- Put the cached page explicitly below them instead of using
     -- invisible spacer layouts, which drift on ScriptingTrigger UIs.
     local pageWidth = DG_MASTER_UI_WIDTH - 8
@@ -8464,10 +8417,10 @@ local function buildCachedPageXml(tabName)
   <Panel id="dg_cached_page"
       width="%d"
       preferredWidth="%d"
-      height="700"
-      preferredHeight="700"
+      height="840"
+      preferredHeight="840"
       rectAlignment="UpperCenter"
-      offsetXY="0 %d"
+      offsetXY="117 %d"
       color="#0D1511EE"
       raycastTarget="true">
 
@@ -8477,12 +8430,12 @@ local function buildCachedPageXml(tabName)
 
 </Panel>
 ]],
-        DG_MASTER_UI_WIDTH, DG_MASTER_UI_HEIGHT,
+        1440, 984,
         transform.position, transform.rotation, transform.scale,
         helperVisibility,
         pageWidth,
         pageWidth,
-        tonumber(state.cachedPageYOffset) or -111,
+        (tonumber(state.cachedPageYOffset) or -111) - 8,
         page
     )
 
@@ -8538,80 +8491,96 @@ local function ensureCachedPage(tabName, callback)
 end
 
 
+-- The two downtime destinations reuse the existing Psychology helper.
+-- Keep the saved r87 tab names and allocate no additional trigger objects.
+local sidebarSettings = false
+local sidebarLast = {}
+local function sidebarRoute()
+    if state.currentTab == "psychology" then
+        local sub = state.psychologySubtab
+        if sub == "session" or sub == "home" then return sub end
+    end
+    return state.currentTab or "personnel"
+end
+
+local function sidebarValues()
+    local a = state.agent
+    local n = 0
+    for name, marked in pairs(state.skillImprovementMarked or {}) do
+        if marked == true and name ~= "Unnatural" then n = n + 1 end
+    end
+    local name = tostring(a.name or "")
+    return {
+        dg_name = name ~= "" and name or "UNASSIGNED",
+        dg_vitals = string.format("HP  %d / %d      WP  %d / %d      SAN  %d / %d      BP  %d",
+            a.hp or 0, a.hpMax or 0, a.wp or 0, a.wpMax or 0,
+            a.san or 0, a.sanMax or 0, a.breakingPoint or 0),
+        tab_session = n > 0 and ("SESSION   ★ " .. n) or "SESSION"
+    }
+end
+
+local function syncSidebar()
+    if not uiReady or sidebarSettings then return end
+    for key, value in pairs(sidebarValues()) do
+        if sidebarLast[key] ~= value then
+            self.UI.setAttribute(key, "text", value)
+            sidebarLast[key] = value
+        end
+    end
+end
+
+function toggleAgentSettings()
+    state.clearConfirm = false
+    sidebarSettings = not sidebarSettings
+    self.UI.setXml(applyUiTheme(buildXml()))
+end
+
 buildXml = function()
-    -- Permanent lightweight shell: title, theme controls, Clear Sheet and tabs.
     local transform = dgComputeTransform(false)
-
+    local route = sidebarRoute()
+    sidebarLast = sidebarValues()
+    local owner = tostring(state.ownerColor or "")
+    local visible = (owner ~= "" and owner ~= "Public") and (owner .. "|Black") or ""
+    local header = string.format([[
+        <Text id="dg_name" text="%s" preferredWidth="296" preferredHeight="56"
+            fontSize="22" fontStyle="Bold" resizeTextForBestFit="true" resizeTextMaxSize="22"
+            resizeTextMinSize="12" color="#D2E5D6" alignment="MiddleLeft"/>
+        <Text id="dg_vitals" text="%s" preferredWidth="555" preferredHeight="56"
+            fontSize="18" fontStyle="Bold" color="#A7C8B0" alignment="MiddleCenter"/>
+    ]], esc(sidebarLast.dg_name), esc(sidebarLast.dg_vitals))
+    if sidebarSettings then
+        header = '<Text text="SHEET SETTINGS" preferredWidth="340" fontSize="18" color="#D2E5D6"/>' ..
+            buildThemeControlsXml() .. buildClearButtonXml()
+    end
     return string.format([[
-<Panel id="dg_root"
-    width="%d" height="%d"
-    position="%s"
-    rotation="%s"
-    scale="%s"
-    color="#00000000"
-    rectAlignment="MiddleCenter"
-    raycastTarget="false">
-
-  <VerticalLayout spacing="0"
-      padding="0 0 0 0"
-      childForceExpandHeight="false"
-      childControlHeight="true"
-      raycastTarget="false">
-
-    <HorizontalLayout preferredHeight="50"
-        spacing="8"
-        color="#101A14"
-        childForceExpandHeight="false"
-        raycastTarget="true">
-
-      <VerticalLayout flexibleWidth="1"
-          padding="8 4 0 4"
-          childForceExpandHeight="false">
-
-        <Text text="DELTA GREEN"
-            fontSize="23"
-            fontStyle="Bold"
-            color="#A7C8B0"
-            alignment="MiddleLeft"/>
-
-        <Text text="PHYSICAL AGENT SHEET"
-            fontSize="10"
-            color="#667D6D"
-            alignment="UpperLeft"/>
-
-      </VerticalLayout>
-
-      %s
-      %s
-
+<Panel id="dg_root" width="%d" height="%d" position="%s" rotation="%s"
+    scale="%s" visibility="%s" color="#00000000" rectAlignment="MiddleCenter" raycastTarget="false">
+    <HorizontalLayout rectAlignment="UpperCenter" width="1200" height="72" spacing="10"
+        padding="12 12 8 8" childAlignment="MiddleCenter" childForceExpandHeight="false"
+        childControlHeight="true" color="#101A14">
+        <Text text="DELTA GREEN" fontSize="21" fontStyle="Bold" preferredWidth="165"
+            preferredHeight="54" color="#A7C8B0" alignment="MiddleLeft"/>
+        %s
+        <Button id="agent_settings" onClick="toggleAgentSettings" text="%s"
+            preferredWidth="112" preferredHeight="44" fontSize="15" color="#223229" textColor="#FFFFFF"/>
     </HorizontalLayout>
-
-    <Panel preferredHeight="46"
-        height="46"
-        color="#0D1511"
-        raycastTarget="true">
-
-      %s
-      %s
-      %s
-      %s
-      %s
-
+    <Panel rectAlignment="UpperLeft" offsetXY="0 -76" width="178" height="744" color="#0D1511">
+        <Text text="AGENT FILE" rectAlignment="UpperLeft" offsetXY="12 -10"
+            width="154" height="36" fontSize="15" color="#A7C8B0"/>
+        %s%s%s%s%s
+        <Panel width="148" height="2" rectAlignment="UpperLeft" offsetXY="15 -590" color="#55705D"/>
+        %s%s
     </Panel>
-
-  </VerticalLayout>
 </Panel>
-]],
-        DG_MASTER_UI_WIDTH, DG_MASTER_UI_HEIGHT,
-        transform.position, transform.rotation, transform.scale,
-        buildThemeControlsXml(),
-        buildClearButtonXml(),
-        navButton("personnel","PERSONNEL",state.currentTab=="personnel",0,-4),
-        navButton("skills","SKILLS",state.currentTab=="skills",241,-4),
-        navButton("equipment","EQUIPMENT",state.currentTab=="equipment",482,-4),
-        navButton("psychology","PSYCHOLOGY",state.currentTab=="psychology",723,-4),
-        navButton("disorders","DISORDERS",state.currentTab=="disorders",964,-4)
-    )
+]], DG_MASTER_UI_WIDTH, DG_MASTER_UI_HEIGHT, transform.position, transform.rotation,
+    transform.scale, visible, header, sidebarSettings and "DONE" or "SETTINGS",
+    navButton("personnel","PERSONNEL",route=="personnel",8,-56),
+    navButton("skills","SKILLS",route=="skills",8,-120),
+    navButton("equipment","EQUIPMENT",route=="equipment",8,-184),
+    navButton("psychology","PSYCHOLOGY",route=="psychology",8,-248),
+    navButton("disorders","DISORDERS",route=="disorders",8,-312),
+    navButton("session",sidebarLast.tab_session,route=="session",8,-608),
+    navButton("home","HOME TIME",route=="home",8,-672))
 end
 
 rebuildCachedPage = function(tabName)
@@ -9061,6 +9030,7 @@ local function pullAgentNameFromDisplay()
 
         if uiReady then
             dgUISetValue("name", displayedName)
+            syncSidebar()
         end
 
         return true
@@ -9467,7 +9437,8 @@ dgComputeTransform = function(forHelper)
     -- difference is allowed to exist; every helper page goes through here
     -- with forHelper=true so they all get exactly the same correction.
     if forHelper then
-        sx = sx * PAGE_HELPER_UI_X_COMPENSATION
+        sx = sx * PAGE_HELPER_UI_X_COMPENSATION * 5 / 6
+        sy = sy * 5 / 6
     end
 
     lastScale = {x = current.x, y = current.y, z = current.z}
@@ -9634,6 +9605,8 @@ function onLoad(saved_data)
     -- This script is permanently Green, even if this object was cloned
     -- from an older sheet with a different saved ownerColor.
     state.ownerColor = SHEET_COLOR
+    state.clearConfirm = false
+    state.endSessionAfterImprovements = false
     if UI_BASE_COLORS[state.uiBaseColor] == nil then
         state.uiBaseColor = "Forest"
     end
@@ -9936,6 +9909,7 @@ queueDashboardSnapshot = function(colorHint, eventType, eventText)
     -- One short deferred push coalesces multiple edits/rebuilds into one update.
     Wait.frames(function()
         dashboardSyncPending = false
+        syncSidebar()
         pushDashboardSnapshot(
             dashboardSyncColorHint,
             eventType,
@@ -10063,6 +10037,8 @@ end
 
 function clearSheetButton(player, value, id)
     if state.clearConfirm == true then
+        sidebarSettings = false
+        sessionConfirmColor = nil
         resetCharacterData()
         return
     end
@@ -10109,8 +10085,7 @@ function switchPsychologySubtab(player, value, id)
     local sub = id:match("^psychology_tab_(.+)$")
 
     if sub == "sanity" or sub == "bonds" or
-       sub == "motivations" or sub == "session" or
-       sub == "home"
+       sub == "motivations"
     then
         state.psychologySubtab = sub
         if getCachedHelper("psychology") then
@@ -10125,19 +10100,25 @@ end
 function switchTab(player, value, id)
     local nextTab = tostring(id or ""):gsub("^tab_","")
 
-    local valid = {
-        personnel=true,
-        skills=true,
-        equipment=true,
-        psychology=true,
-        disorders=true
-    }
-
-    if not valid[nextTab] then return end
-    if state.currentTab == nextTab then return end
-
-    local previous = tostring(state.currentTab or "personnel")
-    state.currentTab = nextTab
+    local valid = {personnel=true,skills=true,equipment=true,psychology=true,
+                   disorders=true,session=true,home=true}
+    local previous = sidebarRoute()
+    if not valid[nextTab] or previous == nextTab then return end
+    sessionConfirmColor = nil
+    if nextTab == "session" or nextTab == "home" then
+        state.psychologySubtab = nextTab
+        state.currentTab = "psychology"
+        cachedPageDirty.psychology = true
+    else
+        if nextTab == "psychology" and
+           (state.psychologySubtab == "session" or state.psychologySubtab == "home") then
+            state.psychologySubtab = "sanity"
+            cachedPageDirty.psychology = true
+        end
+        state.currentTab = nextTab
+    end
+    if sidebarSettings then toggleAgentSettings() end
+    syncSidebar()
 
     local baseName = tostring(state.uiBaseColor or "Forest")
     local accentName = tostring(state.uiAccentColor or "Green")
@@ -10147,7 +10128,7 @@ function switchTab(player, value, id)
 
     -- Only two controls on the tiny shell are mutated.
     pcall(function()
-        self.UI.setAttribute("tab_" .. previous, "color", base.dark2)
+        if valid[previous] then self.UI.setAttribute("tab_" .. previous, "color", base.dark2) end
         self.UI.setAttribute("tab_" .. nextTab, "color", accent.accent)
     end)
 
@@ -10162,6 +10143,7 @@ function switchTab(player, value, id)
         end, 1)
     else
         ensureCachedPage(targetPage, function()
+            if resolvedCachedPageName() ~= targetPage then return end
             activateCachedPage(targetPage)
             Wait.frames(function()
                 dgSyncActiveCachedHelperTransform(true)
@@ -10227,6 +10209,7 @@ function editField(player, value, id)
         end
 
         dgUISetValue(id, tostring(a[id]))
+        syncSidebar()
         return
     end
 
@@ -10253,6 +10236,7 @@ function editField(player, value, id)
 
         if id == "name" then
             pushAgentNameToDisplay()
+            syncSidebar()
         elseif id == "portraitUrl" then
             lastPortraitAssetUrl = nil
             refreshPortraitAsset()
@@ -10758,6 +10742,26 @@ local function reloadWeaponsForNewSession()
     end
 
     return reloadedRounds, emergencyMagazines
+end
+
+function cancelSessionEnd()
+    sessionConfirmColor = nil
+    if sidebarRoute() == "session" then refreshPsychologyPage() end
+end
+
+function reviewSessionEnd(player, value, id)
+    if sidebarRoute() ~= "session" or not player or not player.color then return end
+    if physicalRoll or genericPhysicalRoll or state.endSessionAfterImprovements then
+        broadcastToAll("[DG] Wait for the current roll to finish.", {1,0.65,0.25})
+        return
+    end
+    if sessionConfirmColor == nil then
+        sessionConfirmColor = player.color
+        refreshPsychologyPage()
+    elseif sessionConfirmColor == player.color then
+        cancelSessionEnd()
+        resetSessionAutomation(player, value, id)
+    end
 end
 
 function resetSessionAutomation(player, value, id)
@@ -12417,6 +12421,7 @@ function toggleSkillImprovementMark(player, value, id)
 
     state.skillImprovementMarked[matchedName] =
         not (state.skillImprovementMarked[matchedName] == true)
+    cachedPageDirty.skills, cachedPageDirty.skills_active = true, true
 
     rebuildUI()
     queueDashboardSnapshot(player.color, "home", "Improvement mark changed")
@@ -12685,6 +12690,7 @@ function toggleSkillsActiveOnly(player, value, id)
         end, 1)
     else
         ensureCachedPage(targetPage, function()
+            if resolvedCachedPageName() ~= targetPage then return end
             activateCachedPage(targetPage)
             Wait.frames(function()
                 dgSyncActiveCachedHelperTransform(true)
@@ -14073,7 +14079,7 @@ local function finishGenericPhysicalRoll()
         message
     )
 
-    -- Home Time callback, if this d4 was rolled for advancement.
+    -- Session improvement queue uses the legacy homeTimeSkill field.
     if genericPhysicalRoll.homeTimeSkill then
         local skillName = genericPhysicalRoll.homeTimeSkill
         local oldValue = math.floor(tonumber(state.skills[skillName]) or 0)
@@ -14087,6 +14093,7 @@ local function finishGenericPhysicalRoll()
 
         state.skills[skillName] = newValue
         state.skillImprovementMarked[skillName] = false
+        cachedPageDirty.skills, cachedPageDirty.skills_active = true, true
         queueDashboardSnapshot(
             genericPhysicalRoll.playerColor,
             "home",
@@ -14113,16 +14120,15 @@ local function finishGenericPhysicalRoll()
 
             if queue and nextIndex <= #queue then
                 Wait.time(function()
-                    startGenericPhysicalDieRoll(
-                        playerColor,
-                        "d4",
-                        queue[nextIndex],
-                        queue,
-                        nextIndex
+                    local started = startGenericPhysicalDieRoll(
+                        playerColor, "d4", queue[nextIndex], queue, nextIndex
                     )
+                    if not started then
+                        state.endSessionAfterImprovements = false
+                        refreshPsychologyPage()
+                    end
                 end, 0.5)
             else
-                state.homeTimeOpen = false
                 cachedPageDirty["psychology"] = true
 
                 if state.endSessionAfterImprovements == true then
@@ -14467,6 +14473,7 @@ local function announcePhysicalRollResult()
         if state.skillImprovementMarked[physicalRoll.skillName] ~= true then
             state.skillImprovementMarked[physicalRoll.skillName] = true
             skillWasMarked = true
+            cachedPageDirty.skills, cachedPageDirty.skills_active = true, true
         end
     end
 

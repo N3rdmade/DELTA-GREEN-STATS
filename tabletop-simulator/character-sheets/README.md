@@ -13,7 +13,7 @@ Free to use, modify, and share provided the Hellhorde credit header remains inta
 - `Agent_Green.lua`
 - `Agent_Purple.lua`
 - `Agent_Pink.lua`
-- `Agent_Orange.lua`
+- `Agent_White.lua`
 
 The Agent scripts are the same feature set with sheet-specific color, nameplate, and dice-tower GUID configuration.
 
@@ -26,8 +26,20 @@ The Agent scripts are the same feature set with sheet-specific color, nameplate,
 
 ## Current versions
 
-- Agent sheets: **r79**
-- Handler dashboard: **v3.10**
+- Agent sheets: **r88**
+- Handler dashboard: **v3.12**
+
+## r88 sidebar
+
+The header shows the agent name, HP, WP, SAN and BP. Settings contains theme colors and Clear Sheet. The sidebar separates Personnel, Skills, Equipment, Psychology and Disorders from Session and Home Time.
+
+- Session shows checked skills and session totals. End Session requires confirmation from the same seat. Cancel or navigate away to dismiss it. The existing physical improvement rolls run before cleanup.
+- Home Time manages personal pursuits independently. Ending a session leaves an active pursuit open.
+- Session and Home Time reuse the Psychology page helper and saved subtab names. No additional objects or tags are needed.
+
+## Updates
+
+The existing [updater](../Updater.lua) checks main on game load. Each Agent needs one matching role tag from DG_AGENT_RED, DG_AGENT_BLUE, DG_AGENT_GREEN, DG_AGENT_PURPLE, DG_AGENT_PINK or DG_AGENT_WHITE. To retry, right-click the updater and select **Check DG Updates Now**.
 
 ## Notes
 
